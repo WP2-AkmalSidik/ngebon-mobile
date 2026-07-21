@@ -270,22 +270,72 @@ class DashboardScreen extends ConsumerWidget {
                                 height: 200,
                                 child: (data.income == 0 && data.expense == 0)
                                     ? const Center(child: Text('Belum ada data di siklus ini', style: TextStyle(color: AppColors.textSecondary)))
-                                    : PieChart(
-                                        PieChartData(
-                                          sectionsSpace: 4,
-                                          centerSpaceRadius: 60,
-                                          sections: [
-                                            PieChartSectionData(
-                                              value: data.income,
-                                              color: AppColors.primary,
-                                              title: '',
-                                              radius: 30,
+                                    : BarChart(
+                                        BarChartData(
+                                          alignment: BarChartAlignment.spaceAround,
+                                          maxY: (data.income > data.expense ? data.income : data.expense) * 1.2,
+                                          barTouchData: BarTouchData(
+                                            enabled: true,
+                                            touchTooltipData: BarTouchTooltipData(
+                                              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                                return BarTooltipItem(
+                                                  currencyFormatter.format(rod.toY),
+                                                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                );
+                                              },
                                             ),
-                                            PieChartSectionData(
-                                              value: data.expense,
-                                              color: AppColors.secondary,
-                                              title: '',
-                                              radius: 30,
+                                          ),
+                                          titlesData: FlTitlesData(
+                                            show: true,
+                                            bottomTitles: AxisTitles(
+                                              sideTitles: SideTitles(
+                                                showTitles: true,
+                                                getTitlesWidget: (value, meta) {
+                                                  const style = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12);
+                                                  Widget text;
+                                                  switch (value.toInt()) {
+                                                    case 0:
+                                                      text = const Text('Masuk', style: style);
+                                                      break;
+                                                    case 1:
+                                                      text = const Text('Keluar', style: style);
+                                                      break;
+                                                    default:
+                                                      text = const Text('', style: style);
+                                                      break;
+                                                  }
+                                                  return SideTitleWidget(meta: meta, child: text);
+                                                },
+                                              ),
+                                            ),
+                                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                          ),
+                                          gridData: const FlGridData(show: false),
+                                          borderData: FlBorderData(show: false),
+                                          barGroups: [
+                                            BarChartGroupData(
+                                              x: 0,
+                                              barRods: [
+                                                BarChartRodData(
+                                                  toY: data.income,
+                                                  color: AppColors.primary,
+                                                  width: 50,
+                                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                                ),
+                                              ],
+                                            ),
+                                            BarChartGroupData(
+                                              x: 1,
+                                              barRods: [
+                                                BarChartRodData(
+                                                  toY: data.expense,
+                                                  color: AppColors.secondary,
+                                                  width: 50,
+                                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
