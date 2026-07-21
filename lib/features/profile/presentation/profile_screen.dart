@@ -5,10 +5,7 @@ import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/features/auth/presentation/providers/auth_provider.dart';
 import 'package:money_note/shared/repositories/profile_repository.dart';
 import 'package:money_note/shared/models/user.dart';
-
-final profileProvider = FutureProvider.autoDispose<User>((ref) async {
-  return ref.read(profileRepositoryProvider).getMe();
-});
+import 'package:money_note/shared/providers/profile_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});

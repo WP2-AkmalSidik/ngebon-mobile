@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/shared/repositories/analytics_repository.dart';
+import 'package:money_note/shared/providers/profile_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
@@ -45,7 +46,7 @@ class DashboardScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'SELAMAT DATANG',
                           style: TextStyle(
                             fontSize: 12,
@@ -55,11 +56,27 @@ class DashboardScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Halo, Pengguna!', // Hardcoded for now
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                        ref.watch(profileProvider).when(
+                          data: (user) => Text(
+                            'Halo, ${user.name}!',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          loading: () => const Text(
+                            'Halo, ...',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          error: (_, __) => const Text(
+                            'Halo!',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],

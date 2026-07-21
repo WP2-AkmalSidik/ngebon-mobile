@@ -121,12 +121,14 @@ class TransactionListScreen extends ConsumerWidget {
                           await ref.read(transactionsProvider.future);
                         } catch (_) {}
                       },
-                      child: SingleChildScrollView(
+                      child: CustomScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        child: SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.5,
-                          child: _buildEmptyState(),
-                        ),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _buildEmptyState(),
+                          ),
+                        ],
                       ),
                     );
                   }
