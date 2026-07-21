@@ -7,6 +7,8 @@ import 'package:money_note/shared/providers/profile_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
+import 'package:money_note/shared/models/cashflow.dart';
+
 final summaryProvider = FutureProvider.autoDispose((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
     ref.invalidateSelf();
@@ -15,12 +17,23 @@ final summaryProvider = FutureProvider.autoDispose((ref) async {
   return ref.read(analyticsRepositoryProvider).getSummary();
 });
 
+final cashflowProvider = FutureProvider.autoDispose<List<Cashflow>>((ref) async {
+  return ref.read(analyticsRepositoryProvider).getDailyCashflow(cycle: 0);
+});
+
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
+
+  String _getMonthShort(int month) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    if (month < 1 || month > 12) return '';
+    return months[month - 1];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryState = ref.watch(summaryProvider);
+    final cashflowState = ref.watch(cashflowProvider);
     final currencyFormatter = NumberFormat.currency(locale: 'id', symbol: 'Rp ', decimalDigits: 0);
 
     return Scaffold(
@@ -258,7 +271,7 @@ class DashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Cash Flow',
+                                'Daily Trend',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -268,78 +281,98 @@ class DashboardScreen extends ConsumerWidget {
                               const SizedBox(height: 32),
                               SizedBox(
                                 height: 200,
-                                child: (data.income == 0 && data.expense == 0)
-                                    ? const Center(child: Text('Belum ada data di siklus ini', style: TextStyle(color: AppColors.textSecondary)))
-                                    : BarChart(
-                                        BarChartData(
-                                          alignment: BarChartAlignment.spaceAround,
-                                          maxY: (data.income > data.expense ? data.income : data.expense) * 1.2,
-                                          barTouchData: BarTouchData(
-                                            enabled: true,
-                                            touchTooltipData: BarTouchTooltipData(
-                                              getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                                                return BarTooltipItem(
-                                                  currencyFormatter.format(rod.toY),
+                                child: cashflowState.when(
+                                  data: (cashflows) {
+                                    if (cashflows.isEmpty) {
+                                      return const Center(child: Text('Belum ada data di siklus ini', style: TextStyle(color: AppColors.textSecondary)));
+                                    }
+
+                                    double maxAbsY = 0;
+                                    for (var c in cashflows) {
+                                      if (c.net.abs() > maxAbsY) maxAbsY = c.net.abs();
+                                    }
+                                    if (maxAbsY == 0) maxAbsY = 10000;
+
+                                    return LineChart(
+                                      LineChartData(
+                                        minX: 0,
+                                        maxX: (cashflows.length - 1).toDouble(),
+                                        minY: -maxAbsY * 1.2,
+                                        maxY: maxAbsY * 1.2,
+                                        lineTouchData: LineTouchData(
+                                          touchTooltipData: LineTouchTooltipData(
+                                            getTooltipItems: (touchedSpots) {
+                                              return touchedSpots.map((spot) {
+                                                final date = cashflows[spot.x.toInt()].date;
+                                                return LineTooltipItem(
+                                                  '${date.day} ${_getMonthShort(date.month)}\n${currencyFormatter.format(spot.y)}',
                                                   const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                );
+                                              }).toList();
+                                            },
+                                          ),
+                                        ),
+                                        titlesData: FlTitlesData(
+                                          show: true,
+                                          bottomTitles: AxisTitles(
+                                            sideTitles: SideTitles(
+                                              showTitles: true,
+                                              getTitlesWidget: (value, meta) {
+                                                final index = value.toInt();
+                                                if (index < 0 || index >= cashflows.length) return const SizedBox();
+                                                // Tampilkan tanggal dengan jarak agar tidak tumpang tindih
+                                                if (cashflows.length > 7 && index % 3 != 0 && index != cashflows.length - 1) return const SizedBox();
+                                                
+                                                final date = cashflows[index].date;
+                                                return SideTitleWidget(
+                                                  meta: meta, 
+                                                  child: Text(
+                                                    '${date.day}', 
+                                                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 10)
+                                                  ),
                                                 );
                                               },
                                             ),
                                           ),
-                                          titlesData: FlTitlesData(
-                                            show: true,
-                                            bottomTitles: AxisTitles(
-                                              sideTitles: SideTitles(
-                                                showTitles: true,
-                                                getTitlesWidget: (value, meta) {
-                                                  const style = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12);
-                                                  Widget text;
-                                                  switch (value.toInt()) {
-                                                    case 0:
-                                                      text = const Text('Masuk', style: style);
-                                                      break;
-                                                    case 1:
-                                                      text = const Text('Keluar', style: style);
-                                                      break;
-                                                    default:
-                                                      text = const Text('', style: style);
-                                                      break;
-                                                  }
-                                                  return SideTitleWidget(meta: meta, child: text);
-                                                },
-                                              ),
-                                            ),
-                                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                          ),
-                                          gridData: const FlGridData(show: false),
-                                          borderData: FlBorderData(show: false),
-                                          barGroups: [
-                                            BarChartGroupData(
-                                              x: 0,
-                                              barRods: [
-                                                BarChartRodData(
-                                                  toY: data.income,
-                                                  color: AppColors.primary,
-                                                  width: 50,
-                                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                                ),
-                                              ],
-                                            ),
-                                            BarChartGroupData(
-                                              x: 1,
-                                              barRods: [
-                                                BarChartRodData(
-                                                  toY: data.expense,
-                                                  color: AppColors.secondary,
-                                                  width: 50,
-                                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
+                                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                                         ),
+                                        gridData: FlGridData(
+                                          show: true,
+                                          drawVerticalLine: false,
+                                          getDrawingHorizontalLine: (value) => FlLine(
+                                            color: AppColors.textSecondary.withValues(alpha: 0.1),
+                                            strokeWidth: 1,
+                                          ),
+                                          getDrawingVerticalLine: (value) => FlLine(
+                                            color: AppColors.textSecondary.withValues(alpha: 0.1),
+                                            strokeWidth: 1,
+                                          ),
+                                        ),
+                                        borderData: FlBorderData(show: false),
+                                        lineBarsData: [
+                                          LineChartBarData(
+                                            spots: cashflows.asMap().entries.map((entry) {
+                                              return FlSpot(entry.key.toDouble(), entry.value.net);
+                                            }).toList(),
+                                            isCurved: true,
+                                            color: AppColors.primary,
+                                            barWidth: 3,
+                                            isStrokeCapRound: true,
+                                            dotData: const FlDotData(show: true),
+                                            belowBarData: BarAreaData(
+                                              show: true,
+                                              color: AppColors.primary.withValues(alpha: 0.2),
+                                            ),
+                                          ),
+                                        ],
                                       ),
+                                    );
+                                  },
+                                  loading: () => const Center(child: CircularProgressIndicator()),
+                                  error: (err, _) => const Center(child: Text('Gagal memuat tren', style: TextStyle(color: AppColors.error))),
+                                ),
                               ),
                             ],
                           ),
@@ -356,13 +389,5 @@ class DashboardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _getMonthShort(int month) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    if (month >= 1 && month <= 12) {
-      return months[month - 1];
-    }
-    return '';
   }
 }
