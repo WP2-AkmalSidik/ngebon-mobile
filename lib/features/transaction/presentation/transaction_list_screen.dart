@@ -23,9 +23,7 @@ final transactionsProvider = FutureProvider.autoDispose<List<Transaction>>((ref)
   final status = ref.watch(transactionStatusProvider);
   
   final timer = Timer(const Duration(seconds: 30), () {
-    if (ref.exists(transactionsProvider)) {
-      ref.invalidateSelf();
-    }
+    ref.invalidateSelf();
   });
   ref.onDispose(timer.cancel);
   

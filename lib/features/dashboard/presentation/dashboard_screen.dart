@@ -8,9 +8,7 @@ import 'package:intl/intl.dart';
 
 final cycleAnalyticsProvider = FutureProvider.autoDispose((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
-    if (ref.exists(cycleAnalyticsProvider)) {
-      ref.invalidateSelf();
-    }
+    ref.invalidateSelf();
   });
   ref.onDispose(timer.cancel);
   return ref.read(analyticsRepositoryProvider).getCycleAnalytics();
@@ -18,9 +16,7 @@ final cycleAnalyticsProvider = FutureProvider.autoDispose((ref) async {
 
 final cashflowProvider = FutureProvider.autoDispose((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
-    if (ref.exists(cashflowProvider)) {
-      ref.invalidateSelf();
-    }
+    ref.invalidateSelf();
   });
   ref.onDispose(timer.cancel);
   return ref.read(analyticsRepositoryProvider).getDailyCashflow();
