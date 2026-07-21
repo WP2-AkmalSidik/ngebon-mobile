@@ -6,20 +6,12 @@ import 'package:money_note/shared/repositories/analytics_repository.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
-final cycleAnalyticsProvider = FutureProvider.autoDispose((ref) async {
+final summaryProvider = FutureProvider.autoDispose((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
     ref.invalidateSelf();
   });
   ref.onDispose(timer.cancel);
-  return ref.read(analyticsRepositoryProvider).getCycleAnalytics();
-});
-
-final cashflowProvider = FutureProvider.autoDispose((ref) async {
-  final timer = Timer(const Duration(seconds: 30), () {
-    ref.invalidateSelf();
-  });
-  ref.onDispose(timer.cancel);
-  return ref.read(analyticsRepositoryProvider).getDailyCashflow();
+  return ref.read(analyticsRepositoryProvider).getSummary();
 });
 
 class DashboardScreen extends ConsumerWidget {
@@ -27,9 +19,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final analyticsState = ref.watch(cycleAnalyticsProvider);
-    final cashflowState = ref.watch(cashflowProvider);
-
+    final summaryState = ref.watch(summaryProvider);
     final currencyFormatter = NumberFormat.currency(locale: 'id', symbol: 'Rp ', decimalDigits: 0);
 
     return Scaffold(
@@ -37,347 +27,275 @@ class DashboardScreen extends ConsumerWidget {
         child: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: () async {
-            ref.invalidate(cycleAnalyticsProvider);
-            ref.invalidate(cashflowProvider);
+            ref.invalidate(summaryProvider);
             try {
-              await ref.read(cycleAnalyticsProvider.future);
-              await ref.read(cashflowProvider.future);
+              await ref.read(summaryProvider.future);
             } catch (_) {}
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24.0),
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SELAMAT DATANG',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Halo, Pengguna!', // Hardcoded for now
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.notifications),
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              
-              // Balance Card
-              analyticsState.when(
-                data: (data) => Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'SISA SALDO SIKLUS INI',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        currencyFormatter.format(data.currentBalance),
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Aliran dana terkontrol sehat',
-                            style: TextStyle(color: AppColors.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Text('Error: $err', style: const TextStyle(color: AppColors.error)),
-              ),
-              const SizedBox(height: 16),
-              
-              // Income / Expense row
-              analyticsState.when(
-                data: (data) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'PEMASUKAN',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textSecondary,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.arrow_outward, color: AppColors.primary, size: 16),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              currencyFormatter.format(data.totalIn),
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'PENGELUARAN',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textSecondary,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondary.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.arrow_downward, color: AppColors.secondary, size: 16),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              currencyFormatter.format(data.totalOut),
-                              style: const TextStyle(
-                                color: AppColors.secondary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                loading: () => const SizedBox(),
-                error: (err, _) => const SizedBox(),
-              ),
-              const SizedBox(height: 16),
-              
-              // Chart Card
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'ESTIMASI PERKEMBANGAN SIKLUS',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textSecondary,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        analyticsState.when(
-                          data: (data) => Text(
-                            currencyFormatter.format(data.currentBalance),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blueAccent,
-                            ),
+                        Text(
+                          'SELAMAT DATANG',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textSecondary,
+                            letterSpacing: 1.2,
                           ),
-                          loading: () => const SizedBox(),
-                          error: (e, _) => const SizedBox(),
                         ),
-                        analyticsState.when(
-                          data: (data) => Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.trending_up, color: AppColors.primary, size: 16),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '+${data.trendIn}% Trend',
-                                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12),
-                                ),
-                              ],
-                            ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Halo, Pengguna!', // Hardcoded for now
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
                           ),
-                          loading: () => const SizedBox(),
-                          error: (e, _) => const SizedBox(),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
-                    
-                    // Chart
-                    SizedBox(
-                      height: 150,
-                      child: cashflowState.when(
-                        data: (cashflowList) {
-                          if (cashflowList.isEmpty) {
-                            return const Center(child: Text('Belum ada data'));
-                          }
-                          
-                          // Convert cashflow to FlSpot
-                          final spots = cashflowList.asMap().entries.map((e) {
-                            return FlSpot(e.key.toDouble(), e.value.net);
-                          }).toList();
-                          
-                          return LineChart(
-                            LineChartData(
-                              gridData: const FlGridData(show: false),
-                              titlesData: const FlTitlesData(show: false),
-                              borderData: FlBorderData(show: false),
-                              lineBarsData: [
-                                LineChartBarData(
-                                  spots: spots,
-                                  isCurved: true,
-                                  color: Colors.blueAccent,
-                                  barWidth: 3,
-                                  isStrokeCapRound: true,
-                                  dotData: const FlDotData(show: false),
-                                  belowBarData: BarAreaData(
-                                    show: true,
-                                    color: Colors.blueAccent.withValues(alpha: 0.2),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                        loading: () => const Center(child: CircularProgressIndicator()),
-                        error: (err, _) => const Center(child: Text('Gagal memuat chart')),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        shape: BoxShape.circle,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Footer
-                    analyticsState.when(
-                      data: (data) => Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Mulai Siklus (${DateFormat('yyyy-MM-dd').format(data.startDate)})',
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          const Text(
-                            'Aktif',
-                            style: TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold, fontSize: 10),
-                          ),
-                          Text(
-                            data.endDate != null ? 'Cutoff (${DateFormat('yyyy-MM-dd').format(data.endDate!)})' : 'Cutoff (-)',
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                        ],
+                      child: IconButton(
+                        icon: const Icon(Icons.notifications),
+                        onPressed: () {},
                       ),
-                      loading: () => const SizedBox(),
-                      error: (e, _) => const SizedBox(),
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+                
+                // Content
+                summaryState.when(
+                  data: (data) {
+                    final balance = data.income - data.expense;
+                    // Format date (1 Jul - 31 Jul)
+                    final startDay = data.startDate.day;
+                    final startMonth = _getMonthShort(data.startDate.month);
+                    final endDay = data.endDate.day;
+                    final endMonth = _getMonthShort(data.endDate.month);
+                    final dateRangeText = "$startDay $startMonth - $endDay $endMonth";
+                    
+                    return Column(
+                      children: [
+                        // Balance Card
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    'Net Balance',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      'Siklus: $dateRangeText',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  const Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                currencyFormatter.format(balance),
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: balance >= 0 ? AppColors.primary : AppColors.secondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        
+                        // Income / Expense row
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Text(
+                                          'Pemasukan',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const Icon(Icons.arrow_outward, color: AppColors.primary, size: 16),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      currencyFormatter.format(data.income),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Text(
+                                          'Pengeluaran',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const Icon(Icons.arrow_outward, color: AppColors.secondary, size: 16),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      currencyFormatter.format(data.expense),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        
+                        // Cash Flow Chart Card
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Cash Flow',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              SizedBox(
+                                height: 200,
+                                child: (data.income == 0 && data.expense == 0)
+                                    ? const Center(child: Text('Belum ada data di siklus ini', style: TextStyle(color: AppColors.textSecondary)))
+                                    : PieChart(
+                                        PieChartData(
+                                          sectionsSpace: 4,
+                                          centerSpaceRadius: 60,
+                                          sections: [
+                                            PieChartSectionData(
+                                              value: data.income,
+                                              color: AppColors.primary,
+                                              title: '',
+                                              radius: 30,
+                                            ),
+                                            PieChartSectionData(
+                                              value: data.expense,
+                                              color: AppColors.secondary,
+                                              title: '',
+                                              radius: 30,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.error))),
+                ),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
+  }
+
+  String _getMonthShort(int month) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    if (month >= 1 && month <= 12) {
+      return months[month - 1];
+    }
+    return '';
   }
 }

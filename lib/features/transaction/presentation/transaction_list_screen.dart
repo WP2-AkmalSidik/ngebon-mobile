@@ -39,7 +39,7 @@ class TransactionListScreen extends ConsumerWidget {
     final selectedCycle = ref.watch(transactionCycleProvider);
     final selectedStatus = ref.watch(transactionStatusProvider);
 
-    final cycles = {0: 'Siklus Ini', 1: '1 Siklus Lalu', 2: '2 Siklus Lalu', 3: '3 Siklus Lalu'};
+    final cycles = {0: 'Siklus Ini', -1: '1 Siklus Lalu', -2: '2 Siklus Lalu', -3: '3 Siklus Lalu'};
     final statuses = {'ALL': 'Semua', 'IN': 'Masuk', 'OUT': 'Keluar', 'NEEDS_REVIEW': 'Tinjau'};
 
     return Scaffold(
