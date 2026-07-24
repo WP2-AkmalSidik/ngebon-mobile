@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:dio/dio.dart';
 import 'package:money_note/core/network/api_client.dart';
 
 part 'auth_provider.g.dart';
@@ -33,7 +34,11 @@ class Auth extends _$Auth {
         throw Exception('Token tidak ditemukan dalam response');
       }
     } catch (e) {
-      state = AsyncError(e, StackTrace.current);
+      if (e is DioException) {
+        state = AsyncError('DioError: ${e.response?.statusCode} - URL: ${e.requestOptions.uri}\nMessage: ${e.message}\nBody: ${e.response?.data}', StackTrace.current);
+      } else {
+        state = AsyncError(e, StackTrace.current);
+      }
       rethrow;
     }
   }
