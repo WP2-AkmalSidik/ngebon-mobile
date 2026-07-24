@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 
 import 'package:money_note/shared/models/cashflow.dart';
 
-final summaryProvider = FutureProvider.autoDispose((ref) async {
+final summaryProvider = FutureProvider((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
     ref.invalidateSelf();
   });
@@ -17,7 +17,7 @@ final summaryProvider = FutureProvider.autoDispose((ref) async {
   return ref.read(analyticsRepositoryProvider).getSummary();
 });
 
-final cashflowProvider = FutureProvider.autoDispose<List<Cashflow>>((ref) async {
+final cashflowProvider = FutureProvider<List<Cashflow>>((ref) async {
   return ref.read(analyticsRepositoryProvider).getDailyCashflow(cycle: 0);
 });
 
@@ -42,8 +42,12 @@ class DashboardScreen extends ConsumerWidget {
           color: AppColors.primary,
           onRefresh: () async {
             ref.invalidate(summaryProvider);
+            ref.invalidate(cashflowProvider);
             try {
-              await ref.read(summaryProvider.future);
+              await Future.wait([
+                ref.read(summaryProvider.future),
+                ref.read(cashflowProvider.future),
+              ]);
             } catch (_) {}
           },
           child: SingleChildScrollView(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 
 import 'package:money_note/core/theme/app_colors.dart';
 
@@ -10,49 +11,40 @@ class MainScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentIndex = _calculateSelectedIndex(context);
+    
     return Scaffold(
+      extendBody: true, // Allows body to go under the transparent part of nav bar
       body: child,
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.only(left: 24, right: 24, bottom: 24),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 24.0, left: 24, right: 24),
+        child: ClipPath(
+          clipper: _NavClipper(),
+          child: CurvedNavigationBar(
+            index: currentIndex,
+            height: 65,
+            backgroundColor: Colors.transparent, // Transparan agar terlihat melayang (floating)
+            color: AppColors.surface, // Warna utama bar (mengikuti tema gelap)
+            buttonBackgroundColor: AppColors.primary, // Lingkaran active (Emerald Green)
+            animationDuration: const Duration(milliseconds: 300),
+            onTap: (index) => _onItemTapped(index, context),
+            items: [
+              Icon(
+                currentIndex == 0 ? Icons.home_rounded : Icons.home_outlined, 
+                color: currentIndex == 0 ? Colors.white : AppColors.textSecondary,
+                size: 28,
+              ),
+              Icon(
+                currentIndex == 1 ? Icons.receipt_long_rounded : Icons.receipt_long_outlined, 
+                color: currentIndex == 1 ? Colors.white : AppColors.textSecondary,
+                size: 28,
+              ),
+              Icon(
+                currentIndex == 2 ? Icons.person_rounded : Icons.person_outline, 
+                color: currentIndex == 2 ? Colors.white : AppColors.textSecondary,
+                size: 28,
               ),
             ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
-            child: NavigationBar(
-              height: 70,
-              selectedIndex: _calculateSelectedIndex(context),
-              onDestinationSelected: (index) => _onItemTapped(index, context),
-              backgroundColor: Colors.transparent,
-              indicatorColor: AppColors.primary.withValues(alpha: 0.15),
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined, color: AppColors.textSecondary),
-                  selectedIcon: Icon(Icons.home_rounded, color: AppColors.primary),
-                  label: 'Beranda',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt_long_outlined, color: AppColors.textSecondary),
-                  selectedIcon: Icon(Icons.receipt_long_rounded, color: AppColors.primary),
-                  label: 'Riwayat',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline, color: AppColors.textSecondary),
-                  selectedIcon: Icon(Icons.person_rounded, color: AppColors.primary),
-                  label: 'Profil',
-                ),
-              ],
-            ),
           ),
         ),
       ),
@@ -80,4 +72,33 @@ class MainScaffold extends StatelessWidget {
         break;
     }
   }
+}
+
+class _NavClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, 32);
+    // Top-left corner
+    path.arcToPoint(const Offset(32, 0), radius: const Radius.circular(32), clockwise: true);
+    // Extend upwards for the middle section to allow overflow of the active circle
+    path.lineTo(32, -100);
+    path.lineTo(size.width - 32, -100);
+    path.lineTo(size.width - 32, 0);
+    // Top-right corner
+    path.arcToPoint(Offset(size.width, 32), radius: const Radius.circular(32), clockwise: true);
+    // Right edge
+    path.lineTo(size.width, size.height - 32);
+    // Bottom-right corner
+    path.arcToPoint(Offset(size.width - 32, size.height), radius: const Radius.circular(32), clockwise: true);
+    // Bottom edge
+    path.lineTo(32, size.height);
+    // Bottom-left corner
+    path.arcToPoint(Offset(0, size.height - 32), radius: const Radius.circular(32), clockwise: true);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

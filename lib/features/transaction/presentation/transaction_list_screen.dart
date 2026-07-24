@@ -18,7 +18,7 @@ class TransactionStatusNotifier extends Notifier<String> {
 }
 final transactionStatusProvider = NotifierProvider<TransactionStatusNotifier, String>(TransactionStatusNotifier.new);
 
-final transactionsProvider = FutureProvider.autoDispose<List<Transaction>>((ref) async {
+final transactionsProvider = FutureProvider<List<Transaction>>((ref) async {
   final cycle = ref.watch(transactionCycleProvider);
   final status = ref.watch(transactionStatusProvider);
   

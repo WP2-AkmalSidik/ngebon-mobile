@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:money_note/features/auth/presentation/providers/auth_provider.dart';
 
 part 'api_client.g.dart';
 
@@ -29,6 +30,8 @@ Dio apiClient(Ref ref) {
         if (e.response?.statusCode == 401) {
           const storage = FlutterSecureStorage();
           await storage.delete(key: 'jwt_token');
+          // Trigger logout agar router mendeteksi perubahan state dan melempar ke login screen
+          ref.read(authProvider.notifier).logout();
         }
         return handler.next(e);
       },
