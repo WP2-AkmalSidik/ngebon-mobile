@@ -5,6 +5,8 @@ import 'package:money_note/core/network/api_client.dart';
 
 part 'auth_provider.g.dart';
 
+String? globalCachedToken;
+
 @Riverpod(keepAlive: true)
 class Auth extends _$Auth {
   final _storage = const FlutterSecureStorage();
@@ -12,6 +14,7 @@ class Auth extends _$Auth {
   @override
   FutureOr<bool> build() async {
     final token = await _storage.read(key: 'jwt_token');
+    globalCachedToken = token;
     return token != null;
   }
 
@@ -29,6 +32,7 @@ class Auth extends _$Auth {
 
       if (token != null) {
         await _storage.write(key: 'jwt_token', value: token);
+        globalCachedToken = token;
         state = const AsyncData(true);
       } else {
         throw Exception('Token tidak ditemukan dalam response');
@@ -45,6 +49,7 @@ class Auth extends _$Auth {
 
   Future<void> logout() async {
     await _storage.delete(key: 'jwt_token');
+    globalCachedToken = null;
     state = const AsyncData(false);
   }
 }

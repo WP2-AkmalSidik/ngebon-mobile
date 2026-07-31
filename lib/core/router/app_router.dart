@@ -15,14 +15,23 @@ part 'app_router.g.dart';
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 final shellNavigatorKey = GlobalKey<NavigatorState>();
 
-@riverpod
+@Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final authState = ref.watch(authProvider);
+  final listenable = ValueNotifier<bool>(false);
+
+  ref.listen<AsyncValue<bool>>(
+    authProvider,
+    (previous, next) {
+      listenable.value = !listenable.value;
+    },
+  );
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
+    refreshListenable: listenable,
     redirect: (context, state) {
+      final authState = ref.read(authProvider);
       if (authState.isLoading) return null;
 
       final isAuth = authState.value ?? false;

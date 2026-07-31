@@ -18,18 +18,14 @@ Dio apiClient(Ref ref) {
 
   dio.interceptors.add(
     InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        const storage = FlutterSecureStorage();
-        final token = await storage.read(key: 'jwt_token');
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
+      onRequest: (options, handler) {
+        if (globalCachedToken != null) {
+          options.headers['Authorization'] = 'Bearer $globalCachedToken';
         }
         return handler.next(options);
       },
       onError: (DioException e, handler) async {
         if (e.response?.statusCode == 401) {
-          const storage = FlutterSecureStorage();
-          await storage.delete(key: 'jwt_token');
           // Trigger logout agar router mendeteksi perubahan state dan melempar ke login screen
           ref.read(authProvider.notifier).logout();
         }
