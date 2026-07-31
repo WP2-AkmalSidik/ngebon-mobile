@@ -59,58 +59,74 @@ class TransactionListScreen extends ConsumerWidget {
                     children: [
                       const Text(
                         'Riwayat',
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
-                      Row(
-                        children: [
-                          const CycleDropdown(),
-                          const SizedBox(width: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.print, size: 20),
-                              onPressed: () {
-                                if (selectedCycle != null) {
-                                  launchUrl(Uri.parse('https://jodev.my.id/print/${selectedCycle.id}'));
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Pilih siklus terlebih dahulu')),
-                                  );
+                      TextButton.icon(
+                        onPressed: () {
+                          if (selectedCycle != null) {
+                            launchUrl(Uri.parse('https://jodev.my.id/print/${selectedCycle.id}'));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Pilih siklus terlebih dahulu')),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.print, size: 16),
+                        label: const Text('Print', style: TextStyle(fontWeight: FontWeight.w500)),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: const CycleDropdown(isExpanded: true),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface, // bg-neutral-900
+                            borderRadius: BorderRadius.circular(12), // rounded-xl
+                            border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: selectedStatus,
+                              icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textSecondary, size: 20),
+                              isDense: true,
+                              isExpanded: true,
+                              dropdownColor: AppColors.surface,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                              items: statuses.entries.map((e) {
+                                return DropdownMenuItem<String>(
+                                  value: e.key,
+                                  child: Text(e.value),
+                                );
+                              }).toList(),
+                              onChanged: (String? newValue) {
+                                if (newValue != null) {
+                                  ref.read(transactionStatusProvider.notifier).state = newValue;
                                 }
                               },
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'STATUS ALIRAN',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: statuses.entries.map((e) => Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: _buildFilterChip(
-                          text: e.value,
-                          isSelected: selectedStatus == e.key,
-                          onTap: () => ref.read(transactionStatusProvider.notifier).state = e.key,
-                          isOutline: true,
-                        ),
-                      )).toList(),
-                    ),
                   ),
                 ],
               ),
@@ -158,31 +174,82 @@ class TransactionListScreen extends ConsumerWidget {
                       final isIncome = t.direction == 'IN';
                       final currencyFormatter = NumberFormat.currency(locale: 'id', symbol: 'Rp ', decimalDigits: 0);
                       
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                            color: isIncome ? AppColors.primary : AppColors.secondary,
-                          ),
+                      return Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface, // bg-neutral-900
+                          borderRadius: BorderRadius.circular(16), // rounded-2xl
+                          border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)),
                         ),
-                        title: Text(t.counterpartyName ?? t.sourcePlatform ?? 'Transaksi'),
-                        subtitle: Text(
-                          DateFormat('dd MMM yyyy, HH:mm').format(t.transactionDate),
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                        ),
-                        trailing: Text(
-                          '${isIncome ? '+' : '-'}${currencyFormatter.format(t.amount)}',
-                          style: TextStyle(
-                            color: isIncome ? AppColors.primary : AppColors.secondary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppColors.background, // bg-neutral-800
+                                borderRadius: BorderRadius.circular(12), // rounded-xl
+                              ),
+                              child: Icon(
+                                isIncome ? Icons.south_east : Icons.north_east,
+                                color: isIncome ? AppColors.primary : AppColors.secondary,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.counterpartyName ?? t.sourcePlatform ?? 'Transaksi',
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    DateFormat('dd MMM yyyy, HH:mm').format(t.transactionDate),
+                                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '${isIncome ? '+' : '-'}${currencyFormatter.format(t.amount)}',
+                                  style: TextStyle(
+                                    color: isIncome ? AppColors.primary : AppColors.secondary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                if (t.status == 'NEEDS_REVIEW') ...[
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.amber.withValues(alpha: 0.1),
+                                      border: Border.all(color: Colors.amber.withValues(alpha: 0.2)),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'Perlu Review',
+                                      style: TextStyle(
+                                        color: Colors.amber,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
                         ),
                       );
                     },

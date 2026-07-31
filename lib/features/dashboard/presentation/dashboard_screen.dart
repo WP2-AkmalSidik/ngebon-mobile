@@ -67,32 +67,31 @@ class DashboardScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'SELAMAT DATANG',
+                          'Selamat datang,',
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textSecondary,
-                            letterSpacing: 1.2,
+                            fontSize: 14, // text-sm
+                            color: AppColors.textSecondary, // text-neutral-400
                           ),
                         ),
                         const SizedBox(height: 4),
                         ref.watch(profileProvider).when(
                           data: (user) => Text(
-                            'Halo, ${user.name}!',
+                            user.name,
                             style: const TextStyle(
-                              fontSize: 24,
+                              fontSize: 24, // text-2xl
                               fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
                           loading: () => const Text(
-                            'Halo, ...',
+                            '...',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           error: (_, __) => const Text(
-                            'Halo!',
+                            'NgeBon',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,

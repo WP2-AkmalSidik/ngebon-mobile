@@ -6,10 +6,12 @@ import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:intl/intl.dart';
 
 class CycleDropdown extends ConsumerWidget {
-  const CycleDropdown({super.key});
+  final bool isExpanded;
+  
+  const CycleDropdown({super.key, this.isExpanded = false});
 
   String _formatCycle(Cycle cycle) {
-    if (cycle.status == 'ACTIVE') return 'Bulan Ini';
+    if (cycle.status == 'ACTIVE') return 'Bulan Ini (Aktif)';
     return DateFormat('MMMM yyyy', 'id_ID').format(cycle.startDate);
   }
 
@@ -22,14 +24,12 @@ class CycleDropdown extends ConsumerWidget {
       data: (cycles) {
         if (cycles.isEmpty) return const SizedBox.shrink();
 
-        // If no selected cycle, default to the ACTIVE one or the first one
         final currentCycle = selectedCycle ??
             cycles.firstWhere(
               (c) => c.status == 'ACTIVE',
               orElse: () => cycles.first,
             );
 
-        // Notify the provider if it's null (only on first load)
         if (selectedCycle == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             ref.read(selectedCycleProvider.notifier).setCycle(currentCycle);
@@ -37,22 +37,23 @@ class CycleDropdown extends ConsumerWidget {
         }
 
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)),
+            color: AppColors.surface, // bg-neutral-900
+            borderRadius: BorderRadius.circular(12), // rounded-xl
+            border: Border.all(color: AppColors.surface.withValues(alpha: 0.5)), // border-neutral-800
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<Cycle>(
               value: currentCycle,
-              icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary, size: 18),
+              icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textSecondary, size: 20),
               isDense: true,
+              isExpanded: isExpanded,
               dropdownColor: AppColors.surface,
               style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+                fontSize: 14, // text-sm
+                fontWeight: FontWeight.w500, // font-medium
+                color: Colors.white, // text-white
               ),
               items: cycles.map((cycle) {
                 return DropdownMenuItem<Cycle>(
