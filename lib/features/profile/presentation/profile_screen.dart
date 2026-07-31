@@ -164,18 +164,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: 24),
                     
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 7,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                      ),
-                      itemCount: 28,
-                      itemBuilder: (context, index) {
-                        final date = index + 1;
-                        final isSelected = date == selectedCutoff;
+                    Builder(
+                      builder: (context) {
+                        final now = DateTime.now();
+                        final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+                        
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 7,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                          ),
+                          itemCount: daysInMonth,
+                          itemBuilder: (context, index) {
+                            final date = index + 1;
+                            final isSelected = date == selectedCutoff;
                         return GestureDetector(
                           onTap: isUpdating ? null : () => _updateCutoff(date),
                           child: Container(
@@ -202,8 +207,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         );
                       },
-                    ),
-                  ],
+                    ); // End of GridView.builder
+                  },
+                ), // End of Builder
+              ],
                 ),
               ),
               
