@@ -5,7 +5,7 @@ import 'package:money_note/shared/repositories/cycle_repository.dart';
 part 'cycle_provider.g.dart';
 
 @riverpod
-Future<List<Cycle>> cycles(CyclesRef ref) async {
+Future<List<Cycle>> cycles(Ref ref) async {
   return ref.read(cycleRepositoryProvider).getCycles();
 }
 

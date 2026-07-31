@@ -46,7 +46,7 @@ final class CyclesProvider
   }
 }
 
-String _$cyclesHash() => r'8dc2adeed1e61921ee0dde76372fcacec658a0c9';
+String _$cyclesHash() => r'365308eb75dedc215f8fd54171473b565a1a411c';
 
 @ProviderFor(SelectedCycle)
 final selectedCycleProvider = SelectedCycleProvider._();
