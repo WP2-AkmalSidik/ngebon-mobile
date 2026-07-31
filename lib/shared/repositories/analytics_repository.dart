@@ -59,20 +59,18 @@ class AnalyticsRepository {
     }
   }
 
-  Future<Summary> getSummary() async {
-    final response = await _dio.get('/api/summary');
-    // Assuming the API returns it wrapped in 'data' or directly. The user example showed it directly or maybe wrapped?
-    // User example:
-    // { "in": 8250000, "out": 3450000, ... }
-    // Let's assume direct for now, or wrapped if we get errors.
+  Future<Summary> getSummary({int? cycleId}) async {
+    final response = await _dio.get('/api/summary', queryParameters: {
+      if (cycleId != null) 'cycle_id': cycleId,
+    });
     final data = response.data['data'] ?? response.data;
     return Summary.fromJson(data);
   }
 
-  Future<List<Cashflow>> getDailyCashflow({int cycle = 0}) async {
+  Future<List<Cashflow>> getDailyCashflow({int? cycleId}) async {
     try {
       final response = await _dio.get('/api/analytics/cashflow', queryParameters: {
-        'cycle': cycle,
+        if (cycleId != null) 'cycle_id': cycleId,
         'group_by': 'day',
       });
       

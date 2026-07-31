@@ -5,6 +5,9 @@ import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/shared/repositories/transaction_repository.dart';
 import 'package:money_note/shared/models/transaction.dart';
 import 'package:intl/intl.dart';
+import 'package:money_note/shared/widgets/cycle_dropdown.dart';
+import 'package:money_note/shared/providers/cycle_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TransactionCycleNotifier extends Notifier<int> {
   @override
@@ -19,7 +22,7 @@ class TransactionStatusNotifier extends Notifier<String> {
 final transactionStatusProvider = NotifierProvider<TransactionStatusNotifier, String>(TransactionStatusNotifier.new);
 
 final transactionsProvider = FutureProvider<List<Transaction>>((ref) async {
-  final cycle = ref.watch(transactionCycleProvider);
+  final selectedCycle = ref.watch(selectedCycleProvider);
   final status = ref.watch(transactionStatusProvider);
   
   final timer = Timer(const Duration(seconds: 30), () {
@@ -27,7 +30,7 @@ final transactionsProvider = FutureProvider<List<Transaction>>((ref) async {
   });
   ref.onDispose(timer.cancel);
   
-  return ref.read(transactionRepositoryProvider).getTransactions(cycle: cycle, status: status);
+  return ref.read(transactionRepositoryProvider).getTransactions(cycleId: selectedCycle?.id, status: status);
 });
 
 class TransactionListScreen extends ConsumerWidget {
@@ -36,10 +39,9 @@ class TransactionListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final transactionsState = ref.watch(transactionsProvider);
-    final selectedCycle = ref.watch(transactionCycleProvider);
     final selectedStatus = ref.watch(transactionStatusProvider);
+    final selectedCycle = ref.watch(selectedCycleProvider);
 
-    final cycles = {0: 'Siklus Ini', -1: '1 Siklus Lalu', -2: '2 Siklus Lalu', -3: '3 Siklus Lalu'};
     final statuses = {'ALL': 'Semua', 'IN': 'Masuk', 'OUT': 'Keluar', 'NEEDS_REVIEW': 'Tinjau'};
 
     return Scaffold(
@@ -52,33 +54,38 @@ class TransactionListScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Riwayat Pencatatan',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'PILIH SIKLUS',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: cycles.entries.map((e) => Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: _buildFilterChip(
-                          text: e.value,
-                          isSelected: selectedCycle == e.key,
-                          onTap: () => ref.read(transactionCycleProvider.notifier).state = e.key,
-                        ),
-                      )).toList(),
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Riwayat',
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      ),
+                      Row(
+                        children: [
+                          const CycleDropdown(),
+                          const SizedBox(width: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              shape: BoxShape.circle,
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.print, size: 20),
+                              onPressed: () {
+                                if (selectedCycle != null) {
+                                  launchUrl(Uri.parse('https://jodev.my.id/print/${selectedCycle.id}'));
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Pilih siklus terlebih dahulu')),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 24),
                   const Text(

@@ -6,19 +6,22 @@ import 'package:money_note/shared/repositories/analytics_repository.dart';
 import 'package:money_note/shared/providers/profile_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-
 import 'package:money_note/shared/models/cashflow.dart';
+import 'package:money_note/shared/providers/cycle_provider.dart';
+import 'package:money_note/shared/widgets/cycle_dropdown.dart';
 
 final summaryProvider = FutureProvider((ref) async {
   final timer = Timer(const Duration(seconds: 30), () {
     ref.invalidateSelf();
   });
   ref.onDispose(timer.cancel);
-  return ref.read(analyticsRepositoryProvider).getSummary();
+  final selectedCycle = ref.watch(selectedCycleProvider);
+  return ref.read(analyticsRepositoryProvider).getSummary(cycleId: selectedCycle?.id);
 });
 
 final cashflowProvider = FutureProvider<List<Cashflow>>((ref) async {
-  return ref.read(analyticsRepositoryProvider).getDailyCashflow(cycle: 0);
+  final selectedCycle = ref.watch(selectedCycleProvider);
+  return ref.read(analyticsRepositoryProvider).getDailyCashflow(cycleId: selectedCycle?.id);
 });
 
 class DashboardScreen extends ConsumerWidget {
@@ -98,16 +101,7 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.notifications),
-                        onPressed: () {},
-                      ),
-                    ),
+                    const CycleDropdown(),
                   ],
                 ),
                 const SizedBox(height: 24),

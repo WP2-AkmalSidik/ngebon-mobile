@@ -15,9 +15,9 @@ class TransactionRepository {
 
   TransactionRepository(this._dio);
 
-  Future<List<Transaction>> getTransactions({int cycle = 0, String status = 'ALL'}) async {
+  Future<List<Transaction>> getTransactions({int? cycleId, String status = 'ALL'}) async {
     final response = await _dio.get('/api/transactions', queryParameters: {
-      'cycle': cycle,
+      if (cycleId != null) 'cycle_id': cycleId,
       'status': status,
     });
     
