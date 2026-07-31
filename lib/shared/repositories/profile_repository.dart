@@ -26,4 +26,8 @@ class ProfileRepository {
       'cutoff_date': cutoffDate,
     });
   }
+
+  Future<void> closeCycle() async {
+    await _dio.post('/api/cycles/close');
+  }
 }

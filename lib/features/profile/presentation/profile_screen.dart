@@ -127,11 +127,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               
               // Close Book Button
               ElevatedButton.icon(
-                onPressed: () {
-                  // The API says POST /api/cycles/close is not ready for real logic but we can trigger it or just use cutoff.
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Fitur tutup buku manual sedang dikembangkan backend.')),
-                  );
+                onPressed: () async {
+                  try {
+                    await ref.read(profileRepositoryProvider).closeCycle();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Buku berhasil ditutup!')),
+                      );
+                      // Refresh profile data to get the new cycle info if needed
+                      ref.invalidate(profileProvider);
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Gagal menutup buku: $e')),
+                      );
+                    }
+                  }
                 },
                 icon: const Icon(Icons.check_circle_outline, color: Colors.black),
                 label: const Text('Tutup Buku Hari Ini', style: TextStyle(color: Colors.black)),
