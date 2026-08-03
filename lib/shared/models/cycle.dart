@@ -1,4 +1,6 @@
-class Cycle {
+import 'package:equatable/equatable.dart';
+
+class Cycle extends Equatable {
   final int id;
   final DateTime startDate;
   final DateTime? endDate;
@@ -6,7 +8,7 @@ class Cycle {
   final int? finalBalance;
   final String status;
 
-  Cycle({
+  const Cycle({
     required this.id,
     required this.startDate,
     this.endDate,
@@ -29,4 +31,7 @@ class Cycle {
       status: json['status'] as String? ?? 'ACTIVE',
     );
   }
+
+  @override
+  List<Object?> get props => [id, startDate, endDate, initialBalance, finalBalance, status];
 }
