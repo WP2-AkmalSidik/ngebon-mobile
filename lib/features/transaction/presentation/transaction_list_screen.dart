@@ -25,11 +25,6 @@ final transactionsProvider = FutureProvider<List<Transaction>>((ref) async {
   final selectedCycle = ref.watch(selectedCycleProvider);
   final status = ref.watch(transactionStatusProvider);
   
-  final timer = Timer(const Duration(seconds: 30), () {
-    ref.invalidateSelf();
-  });
-  ref.onDispose(timer.cancel);
-  
   return ref.read(transactionRepositoryProvider).getTransactions(cycleId: selectedCycle?.id, status: status);
 });
 

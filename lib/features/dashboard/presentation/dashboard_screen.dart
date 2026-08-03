@@ -11,10 +11,6 @@ import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:money_note/shared/widgets/cycle_dropdown.dart';
 
 final summaryProvider = FutureProvider((ref) async {
-  final timer = Timer(const Duration(seconds: 30), () {
-    ref.invalidateSelf();
-  });
-  ref.onDispose(timer.cancel);
   final selectedCycle = ref.watch(selectedCycleProvider);
   return ref.read(analyticsRepositoryProvider).getSummary(cycleId: selectedCycle?.id);
 });
