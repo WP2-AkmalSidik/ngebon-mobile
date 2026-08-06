@@ -56,7 +56,7 @@ class TransactionItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DateFormat('dd MMM yyyy, HH:mm').format(transaction.transactionDate),
+                    DateFormat('dd MMM yyyy', 'id_ID').format(transaction.transactionDate),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
                 ],
