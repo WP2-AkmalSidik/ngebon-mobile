@@ -625,6 +625,7 @@ class _EditTransactionModalState extends ConsumerState<_EditTransactionModal> {
           ],
         ),
       ),
+    ),
     );
   }
 }
