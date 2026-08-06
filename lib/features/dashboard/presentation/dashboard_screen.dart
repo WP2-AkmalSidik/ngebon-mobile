@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:money_note/shared/models/cashflow.dart';
 import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:money_note/shared/widgets/cycle_dropdown.dart';
+import 'package:money_note/features/dashboard/presentation/widgets/financial_trend_chart.dart';
+import 'package:money_note/core/widgets/animated_count_text.dart';
 
 final summaryProvider = FutureProvider((ref) async {
   final selectedCycle = ref.watch(selectedCycleProvider);
@@ -157,8 +159,8 @@ class DashboardScreen extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Text(
-                                currencyFormatter.format(balance),
+                               AnimatedCountText(
+                                value: balance,
                                 style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -198,8 +200,8 @@ class DashboardScreen extends ConsumerWidget {
                                       ],
                                     ),
                                     const SizedBox(height: 12),
-                                    Text(
-                                      currencyFormatter.format(data.income),
+                                    AnimatedCountText(
+                                      value: data.income,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
@@ -236,8 +238,8 @@ class DashboardScreen extends ConsumerWidget {
                                       ],
                                     ),
                                     const SizedBox(height: 12),
-                                    Text(
-                                      currencyFormatter.format(data.expense),
+                                    AnimatedCountText(
+                                      value: data.expense,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
@@ -253,123 +255,7 @@ class DashboardScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                         
                         // Cash Flow Chart Card
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Daily Trend',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 32),
-                              SizedBox(
-                                height: 200,
-                                child: cashflowState.when(
-                                  data: (cashflows) {
-                                    if (cashflows.isEmpty) {
-                                      return const Center(child: Text('Belum ada data di siklus ini', style: TextStyle(color: AppColors.textSecondary)));
-                                    }
-
-                                    double maxAbsY = 0;
-                                    for (var c in cashflows) {
-                                      if (c.net.abs() > maxAbsY) maxAbsY = c.net.abs();
-                                    }
-                                    if (maxAbsY == 0) maxAbsY = 10000;
-
-                                    return LineChart(
-                                      LineChartData(
-                                        minX: 0,
-                                        maxX: (cashflows.length - 1).toDouble(),
-                                        minY: -maxAbsY * 1.2,
-                                        maxY: maxAbsY * 1.2,
-                                        lineTouchData: LineTouchData(
-                                          touchTooltipData: LineTouchTooltipData(
-                                            getTooltipItems: (touchedSpots) {
-                                              return touchedSpots.map((spot) {
-                                                final date = cashflows[spot.x.toInt()].date;
-                                                return LineTooltipItem(
-                                                  '${date.day} ${_getMonthShort(date.month)}\n${currencyFormatter.format(spot.y)}',
-                                                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                                );
-                                              }).toList();
-                                            },
-                                          ),
-                                        ),
-                                        titlesData: FlTitlesData(
-                                          show: true,
-                                          bottomTitles: AxisTitles(
-                                            sideTitles: SideTitles(
-                                              showTitles: true,
-                                              getTitlesWidget: (value, meta) {
-                                                final index = value.toInt();
-                                                if (index < 0 || index >= cashflows.length) return const SizedBox();
-                                                // Tampilkan tanggal dengan jarak agar tidak tumpang tindih
-                                                if (cashflows.length > 7 && index % 3 != 0 && index != cashflows.length - 1) return const SizedBox();
-                                                
-                                                final date = cashflows[index].date;
-                                                return SideTitleWidget(
-                                                  meta: meta, 
-                                                  child: Text(
-                                                    '${date.day}', 
-                                                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 10)
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                        ),
-                                        gridData: FlGridData(
-                                          show: true,
-                                          drawVerticalLine: false,
-                                          getDrawingHorizontalLine: (value) => FlLine(
-                                            color: AppColors.textSecondary.withValues(alpha: 0.1),
-                                            strokeWidth: 1,
-                                          ),
-                                          getDrawingVerticalLine: (value) => FlLine(
-                                            color: AppColors.textSecondary.withValues(alpha: 0.1),
-                                            strokeWidth: 1,
-                                          ),
-                                        ),
-                                        borderData: FlBorderData(show: false),
-                                        lineBarsData: [
-                                          LineChartBarData(
-                                            spots: cashflows.asMap().entries.map((entry) {
-                                              return FlSpot(entry.key.toDouble(), entry.value.net);
-                                            }).toList(),
-                                            isCurved: true,
-                                            color: AppColors.primary,
-                                            barWidth: 3,
-                                            isStrokeCapRound: true,
-                                            dotData: const FlDotData(show: true),
-                                            belowBarData: BarAreaData(
-                                              show: true,
-                                              color: AppColors.primary.withValues(alpha: 0.2),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                  loading: () => const Center(child: CircularProgressIndicator()),
-                                  error: (err, _) => const Center(child: Text('Gagal memuat tren', style: TextStyle(color: AppColors.error))),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        FinancialTrendChart(cashflowState: cashflowState),
                       ],
                     );
                   },

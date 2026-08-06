@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/features/auth/presentation/providers/auth_provider.dart';
-import 'package:money_note/shared/repositories/profile_repository.dart';
-import 'package:money_note/shared/models/user.dart';
-import 'package:money_note/shared/providers/profile_provider.dart';
-import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:money_note/features/dashboard/presentation/dashboard_screen.dart';
-import 'package:money_note/features/transaction/presentation/transaction_list_screen.dart';
+import 'package:money_note/features/profile/presentation/widgets/cutoff_grid_selector.dart';
+import 'package:money_note/features/transaction/presentation/providers/transaction_providers.dart';
+import 'package:money_note/shared/providers/cycle_provider.dart';
+import 'package:money_note/shared/providers/profile_provider.dart';
+import 'package:money_note/shared/repositories/profile_repository.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -51,6 +51,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userCutoff = ref.watch(profileProvider).value?.cutoffDate ?? 25;
+    final activeCutoff = selectedCutoff ?? userCutoff;
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -63,7 +66,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 24),
-              
+
               // Profile Card
               ref.watch(profileProvider).when(
                 data: (user) {
@@ -132,7 +135,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 error: (err, stack) => Text('Error loading profile: $err'),
               ),
               const SizedBox(height: 16),
-              
+
               // Close Book Button
               ElevatedButton.icon(
                 onPressed: () async {
@@ -142,8 +145,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Buku berhasil ditutup!')),
                       );
-                      // Refresh profile data to get the new cycle info if needed
                       ref.invalidate(profileProvider);
+                      ref.invalidate(cyclesProvider);
+                      ref.invalidate(summaryProvider);
                     }
                   } catch (e) {
                     if (context.mounted) {
@@ -162,8 +166,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              
-              // Cutoff Settings
+
+              // Cutoff Settings Card
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -178,66 +182,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    const Text(
                       'Garis akhir (cutoff) bulanan menentukan rentang pemisahan buku pemasukan dan pengeluaran Anda secara berulang.',
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 24),
-                    
-                    Builder(
-                      builder: (context) {
-                        final now = DateTime.now();
-                        final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-                        
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 7,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                          ),
-                          itemCount: daysInMonth,
-                          itemBuilder: (context, index) {
-                            final date = index + 1;
-                            final userCutoff = ref.watch(profileProvider).value?.cutoffDate ?? 25;
-                            final effectiveCutoff = selectedCutoff ?? userCutoff;
-                            final isSelected = date == effectiveCutoff;
-                        return GestureDetector(
-                          onTap: isUpdating ? null : () => _updateCutoff(date),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: isSelected ? AppColors.primary : AppColors.background,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: isUpdating && isSelected
-                                ? const SizedBox(
-                                    width: 12,
-                                    height: 12,
-                                    child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2),
-                                  )
-                                : Text(
-                                  date.toString(),
-                                  style: TextStyle(
-                                    color: isSelected ? Colors.black : AppColors.textSecondary,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                            ),
-                          ),
-                        );
-                      },
-                    ); // End of GridView.builder
-                  },
-                ), // End of Builder
-              ],
+                    CutoffGridSelector(
+                      activeCutoff: activeCutoff,
+                      isUpdating: isUpdating,
+                      onSelectCutoff: _updateCutoff,
+                    ),
+                  ],
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Logout Button
               OutlinedButton.icon(
                 onPressed: () {
