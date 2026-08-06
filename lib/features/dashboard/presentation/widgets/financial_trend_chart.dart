@@ -70,33 +70,38 @@ class _FinancialTrendChartState extends ConsumerState<FinancialTrendChart> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Grafik Keuangan',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Grafik Keuangan',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _selectedMode == 0
-                        ? 'Proporsi Pemasukan vs Pengeluaran'
-                        : _selectedMode == 1
-                            ? 'Batang Masuk vs Keluar'
-                            : _selectedMode == 2
-                                ? 'Tren Kurva Kumulatif'
-                                : 'Surplus / Defisit Harian',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 2),
+                    Text(
+                      _selectedMode == 0
+                          ? 'Proporsi Pemasukan vs Pengeluaran'
+                          : _selectedMode == 1
+                              ? 'Batang Masuk vs Keluar'
+                              : _selectedMode == 2
+                                  ? 'Tren Kurva Kumulatif'
+                                  : 'Surplus / Defisit Harian',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
 
               // Segmented Mode Selector (Pie = Mode 0 Default)
               Container(
@@ -107,6 +112,7 @@ class _FinancialTrendChartState extends ConsumerState<FinancialTrendChart> {
                   border: Border.all(color: AppColors.surface),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildModeTab(0, Icons.pie_chart),
                     _buildModeTab(1, Icons.bar_chart),
@@ -165,14 +171,14 @@ class _FinancialTrendChartState extends ConsumerState<FinancialTrendChart> {
       onTap: () => setState(() => _selectedMode = mode),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Icon(
           icon,
-          size: 15,
+          size: 14,
           color: isSelected ? Colors.black : AppColors.textSecondary,
         ),
       ),
