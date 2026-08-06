@@ -24,4 +24,25 @@ class TransactionRepository {
     final List data = response.data is List ? response.data : (response.data['data'] ?? []);
     return data.map((json) => Transaction.fromJson(json)).toList();
   }
+
+  Future<Transaction> updateTransaction({
+    required int id,
+    required String direction,
+    required double amount,
+    String? sourcePlatform,
+    String? counterpartyName,
+    String? referenceNumber,
+    DateTime? transactionDate,
+  }) async {
+    final response = await _dio.put('/api/transactions/$id', data: {
+      'direction': direction,
+      'amount': amount.toInt(),
+      'source_platform': sourcePlatform,
+      'counterparty_name': counterpartyName,
+      'reference_number': referenceNumber,
+      if (transactionDate != null) 'transaction_date': transactionDate.toIso8601String(),
+    });
+
+    return Transaction.fromJson(response.data);
+  }
 }
