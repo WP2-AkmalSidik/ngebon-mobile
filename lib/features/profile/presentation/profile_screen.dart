@@ -6,6 +6,9 @@ import 'package:money_note/features/auth/presentation/providers/auth_provider.da
 import 'package:money_note/shared/repositories/profile_repository.dart';
 import 'package:money_note/shared/models/user.dart';
 import 'package:money_note/shared/providers/profile_provider.dart';
+import 'package:money_note/shared/providers/cycle_provider.dart';
+import 'package:money_note/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:money_note/features/transaction/presentation/transaction_list_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -15,7 +18,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  int selectedCutoff = 25;
+  int? selectedCutoff;
   bool isUpdating = false;
 
   Future<void> _updateCutoff(int date) async {
@@ -23,6 +26,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       await ref.read(profileRepositoryProvider).updateCutoff(date);
       setState(() => selectedCutoff = date);
+      ref.invalidate(profileProvider);
+      ref.invalidate(cyclesProvider);
+      ref.invalidate(summaryProvider);
+      ref.invalidate(transactionsProvider);
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Tanggal cutoff berhasil diubah ke $date')),
@@ -192,7 +200,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           itemCount: daysInMonth,
                           itemBuilder: (context, index) {
                             final date = index + 1;
-                            final isSelected = date == selectedCutoff;
+                            final userCutoff = ref.watch(profileProvider).valueOrNull?.cutoffDate ?? 25;
+                            final effectiveCutoff = selectedCutoff ?? userCutoff;
+                            final isSelected = date == effectiveCutoff;
                         return GestureDetector(
                           onTap: isUpdating ? null : () => _updateCutoff(date),
                           child: Container(
