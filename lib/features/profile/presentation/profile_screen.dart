@@ -200,7 +200,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           itemCount: daysInMonth,
                           itemBuilder: (context, index) {
                             final date = index + 1;
-                            final userCutoff = ref.watch(profileProvider).valueOrNull?.cutoffDate ?? 25;
+                            final userCutoff = ref.watch(profileProvider).value?.cutoffDate ?? 25;
                             final effectiveCutoff = selectedCutoff ?? userCutoff;
                             final isSelected = date == effectiveCutoff;
                         return GestureDetector(
