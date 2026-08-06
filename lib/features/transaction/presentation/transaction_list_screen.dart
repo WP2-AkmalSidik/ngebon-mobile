@@ -512,6 +512,10 @@ class _EditTransactionModalState extends ConsumerState<_EditTransactionModal> {
             TextField(
               controller: _amountController,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                ThousandsFormatter(),
+              ],
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 labelText: 'Nominal (Rp)',
@@ -628,6 +632,32 @@ class _EditTransactionModalState extends ConsumerState<_EditTransactionModal> {
         ),
       ),
     ),
+    );
+  }
+}
+
+class ThousandsFormatter extends TextInputFormatter {
+  final NumberFormat _formatter = NumberFormat.decimalPattern('id_ID');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) {
+      return newValue.copyWith(text: '');
+    }
+
+    final cleanText = newValue.text.replaceAll('.', '').replaceAll(',', '');
+    final number = int.tryParse(cleanText);
+    if (number == null) {
+      return oldValue;
+    }
+
+    final newText = _formatter.format(number);
+    return TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
     );
   }
 }
