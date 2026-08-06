@@ -45,4 +45,8 @@ class TransactionRepository {
 
     return Transaction.fromJson(response.data);
   }
+
+  Future<void> deleteTransaction(int id) async {
+    await _dio.delete('/api/transactions/$id');
+  }
 }
