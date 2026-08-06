@@ -6,6 +6,7 @@ import 'package:money_note/shared/repositories/transaction_repository.dart';
 import 'package:money_note/shared/models/transaction.dart';
 import 'package:intl/intl.dart';
 import 'package:money_note/shared/widgets/cycle_dropdown.dart';
+import 'package:flutter/services.dart';
 import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:money_note/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -349,7 +350,8 @@ class _EditTransactionModalState extends ConsumerState<_EditTransactionModal> {
   void initState() {
     super.initState();
     _direction = widget.transaction.direction;
-    _amountController = TextEditingController(text: widget.transaction.amount.toInt().toString());
+    final initialFormattedAmount = NumberFormat.decimalPattern('id_ID').format(widget.transaction.amount.toInt());
+    _amountController = TextEditingController(text: initialFormattedAmount);
     _counterpartyController = TextEditingController(text: widget.transaction.counterpartyName ?? '');
     _sourceController = TextEditingController(text: widget.transaction.sourcePlatform ?? '');
     _refController = TextEditingController(text: widget.transaction.referenceNumber ?? '');
@@ -365,7 +367,7 @@ class _EditTransactionModalState extends ConsumerState<_EditTransactionModal> {
   }
 
   Future<void> _submit() async {
-    final amountText = _amountController.text.trim();
+    final amountText = _amountController.text.replaceAll('.', '').replaceAll(',', '').trim();
     final amount = double.tryParse(amountText);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
