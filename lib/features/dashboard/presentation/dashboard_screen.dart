@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/shared/repositories/analytics_repository.dart';
 import 'package:money_note/shared/providers/profile_provider.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:intl/intl.dart';
 import 'package:money_note/shared/models/cashflow.dart';
 import 'package:money_note/shared/providers/cycle_provider.dart';
 import 'package:money_note/shared/widgets/cycle_dropdown.dart';
@@ -35,7 +33,6 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryState = ref.watch(summaryProvider);
     final cashflowState = ref.watch(cashflowProvider);
-    final currencyFormatter = NumberFormat.currency(locale: 'id', symbol: 'Rp ', decimalDigits: 0);
 
     return Scaffold(
       body: SafeArea(

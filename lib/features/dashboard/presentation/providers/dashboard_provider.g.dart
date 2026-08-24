@@ -53,4 +53,4 @@ final class DashboardSummaryProvider
   }
 }
 
-String _$dashboardSummaryHash() => r'f1d6fac793feafa601399873cf190ed66e7c8e55';
+String _$dashboardSummaryHash() => r'26c59e94742b5472d611ca3fcdd219253bc867b1';
