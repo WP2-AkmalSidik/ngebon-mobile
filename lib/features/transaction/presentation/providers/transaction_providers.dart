@@ -6,6 +6,8 @@ import 'package:money_note/shared/repositories/transaction_repository.dart';
 class TransactionCycleNotifier extends Notifier<int> {
   @override
   int build() => 0;
+
+  void setCycle(int cycle) => state = cycle;
 }
 
 final transactionCycleProvider = NotifierProvider<TransactionCycleNotifier, int>(TransactionCycleNotifier.new);
@@ -13,6 +15,8 @@ final transactionCycleProvider = NotifierProvider<TransactionCycleNotifier, int>
 class TransactionStatusNotifier extends Notifier<String> {
   @override
   String build() => 'ALL';
+
+  void setStatus(String status) => state = status;
 }
 
 final transactionStatusProvider = NotifierProvider<TransactionStatusNotifier, String>(TransactionStatusNotifier.new);

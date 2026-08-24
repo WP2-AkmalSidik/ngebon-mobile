@@ -94,7 +94,7 @@ class TransactionListScreen extends ConsumerWidget {
                               }).toList(),
                               onChanged: (String? newValue) {
                                 if (newValue != null) {
-                                  ref.read(transactionStatusProvider.notifier).state = newValue;
+                                  ref.read(transactionStatusProvider.notifier).setStatus(newValue);
                                 }
                               },
                             ),
