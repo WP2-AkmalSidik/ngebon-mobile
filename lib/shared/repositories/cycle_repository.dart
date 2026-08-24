@@ -5,7 +5,7 @@ import 'package:money_note/shared/models/cycle.dart';
 
 part 'cycle_repository.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 CycleRepository cycleRepository(Ref ref) {
   return CycleRepository(ref.watch(apiClientProvider));
 }

@@ -20,7 +20,7 @@ final class ApiClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
         argument: null,
         retry: null,
         name: r'apiClientProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -47,4 +47,4 @@ final class ApiClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$apiClientHash() => r'025bdb02cfb20cac7175e34e9dd572bc0d3d2806';
+String _$apiClientHash() => r'5fb60d6d8b48dea57817c2c0218de63d21abfd71';

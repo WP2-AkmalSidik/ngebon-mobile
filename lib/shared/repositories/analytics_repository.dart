@@ -7,7 +7,7 @@ import 'package:money_note/shared/models/summary.dart';
 
 part 'analytics_repository.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 AnalyticsRepository analyticsRepository(Ref ref) {
   return AnalyticsRepository(ref.watch(apiClientProvider));
 }

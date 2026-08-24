@@ -5,7 +5,7 @@ import 'package:money_note/shared/models/transaction.dart';
 
 part 'transaction_repository.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 TransactionRepository transactionRepository(Ref ref) {
   return TransactionRepository(ref.watch(apiClientProvider));
 }

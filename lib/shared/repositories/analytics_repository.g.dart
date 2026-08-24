@@ -26,7 +26,7 @@ final class AnalyticsRepositoryProvider
         argument: null,
         retry: null,
         name: r'analyticsRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -55,4 +55,4 @@ final class AnalyticsRepositoryProvider
 }
 
 String _$analyticsRepositoryHash() =>
-    r'8659a735d7acf5f5f905c35086a672c1254f97d8';
+    r'58d39811de51b82308df217bff958a47710c78e3';

@@ -22,7 +22,7 @@ final class CycleRepositoryProvider
         argument: null,
         retry: null,
         name: r'cycleRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -49,4 +49,4 @@ final class CycleRepositoryProvider
   }
 }
 
-String _$cycleRepositoryHash() => r'bb4add657f2fcddc0e8ab165ad03e1f1f9be0efa';
+String _$cycleRepositoryHash() => r'da2ce0e5ebca103cf721e95dcc0054a8589f2cd8';

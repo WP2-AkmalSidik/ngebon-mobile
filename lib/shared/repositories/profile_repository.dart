@@ -5,7 +5,7 @@ import 'package:money_note/shared/models/user.dart';
 
 part 'profile_repository.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) {
   return ProfileRepository(ref.watch(apiClientProvider));
 }

@@ -26,7 +26,7 @@ final class TransactionRepositoryProvider
         argument: null,
         retry: null,
         name: r'transactionRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -55,4 +55,4 @@ final class TransactionRepositoryProvider
 }
 
 String _$transactionRepositoryHash() =>
-    r'bbfe75ccd2b7c60087022850d5638c133ca7cb14';
+    r'3853cb212854c4dad0458e2bf5bab6148c0f25ab';

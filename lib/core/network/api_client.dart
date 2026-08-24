@@ -4,7 +4,7 @@ import 'package:money_note/features/auth/presentation/providers/auth_provider.da
 
 part 'api_client.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 Dio apiClient(Ref ref) {
   final dio = Dio(
     BaseOptions(
@@ -18,15 +18,16 @@ Dio apiClient(Ref ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
-        if (globalCachedToken != null) {
+        if (globalCachedToken != null && globalCachedToken!.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $globalCachedToken';
         }
         return handler.next(options);
       },
       onError: (DioException e, handler) async {
         if (e.response?.statusCode == 401) {
-          // Trigger logout agar router mendeteksi perubahan state dan melempar ke login screen
-          ref.read(authProvider.notifier).logout();
+          try {
+            ref.read(authProvider.notifier).logout();
+          } catch (_) {}
         }
         return handler.next(e);
       },
