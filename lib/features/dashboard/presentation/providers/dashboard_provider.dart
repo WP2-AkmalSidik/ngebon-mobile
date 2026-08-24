@@ -1,5 +1,5 @@
+import 'package:money_note/features/transaction/presentation/providers/transaction_providers.dart';
 import 'package:money_note/shared/models/transaction.dart';
-import 'package:money_note/shared/repositories/transaction_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'dashboard_provider.g.dart';
@@ -22,7 +22,7 @@ class DashboardSummary {
 
 @riverpod
 DashboardSummary dashboardSummary(Ref ref) {
-  final transactionsAsync = ref.watch(transactionsStreamProvider);
+  final transactionsAsync = ref.watch(transactionsProvider);
   
   return transactionsAsync.when(
     data: (transactions) {
@@ -30,7 +30,7 @@ DashboardSummary dashboardSummary(Ref ref) {
       double expense = 0;
       
       for (var t in transactions) {
-        if (t.type == TransactionType.income) {
+        if (t.direction == 'IN') {
           income += t.amount;
         } else {
           expense += t.amount;
@@ -39,9 +39,9 @@ DashboardSummary dashboardSummary(Ref ref) {
       
       final today = DateTime.now();
       final recent = transactions.where((t) => 
-        t.date.year == today.year && 
-        t.date.month == today.month && 
-        t.date.day == today.day
+        t.transactionDate.year == today.year && 
+        t.transactionDate.month == today.month && 
+        t.transactionDate.day == today.day
       ).toList();
       
       return DashboardSummary(

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:money_note/core/theme/app_colors.dart';
 import 'package:money_note/core/widgets/animated_count_text.dart';
-import 'package:money_note/shared/repositories/analytics_repository.dart';
+import 'package:money_note/shared/models/summary.dart';
 
 class DashboardBalanceCard extends StatelessWidget {
-  final CycleSummary summary;
+  final Summary summary;
 
   const DashboardBalanceCard({super.key, required this.summary});
 
   @override
   Widget build(BuildContext context) {
+    final netBalance = summary.income - summary.expense;
+
     return Column(
       children: [
         // Net Balance Card
@@ -35,11 +37,11 @@ class DashboardBalanceCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               AnimatedCountText(
-                value: summary.netBalance,
+                value: netBalance,
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: summary.netBalance >= 0 ? AppColors.primary : AppColors.secondary,
+                  color: netBalance >= 0 ? AppColors.primary : AppColors.secondary,
                 ),
               ),
             ],
@@ -73,7 +75,7 @@ class DashboardBalanceCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     AnimatedCountText(
-                      value: summary.totalIncome,
+                      value: summary.income,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -108,7 +110,7 @@ class DashboardBalanceCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     AnimatedCountText(
-                      value: summary.totalExpense,
+                      value: summary.expense,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

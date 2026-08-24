@@ -68,25 +68,12 @@ class AnalyticsRepository {
   }
 
   Future<List<Cashflow>> getDailyCashflow({int? cycleId}) async {
-    try {
-      final response = await _dio.get('/api/analytics/cashflow', queryParameters: {
-        if (cycleId != null) 'cycle_id': cycleId,
-        'group_by': 'day',
-      });
-      
-      final List data = response.data is List ? response.data : (response.data['data'] ?? []);
-      return data.map((json) => Cashflow.fromJson(json)).toList();
-    } catch (e) {
-      return List.generate(7, (index) {
-        final double totalIn = 50000.0 * (index + 1);
-        final double totalOut = 20000.0 * (index + 1);
-        return Cashflow(
-          date: DateTime.now().subtract(Duration(days: 6 - index)),
-          totalIn: totalIn,
-          totalOut: totalOut,
-          net: totalIn - totalOut,
-        );
-      });
-    }
+    final response = await _dio.get('/api/analytics/cashflow', queryParameters: {
+      if (cycleId != null) 'cycle_id': cycleId,
+      'group_by': 'day',
+    });
+    
+    final List data = response.data is List ? response.data : (response.data['data'] ?? []);
+    return data.map((json) => Cashflow.fromJson(json)).toList();
   }
 }

@@ -15,7 +15,38 @@ class Auth extends _$Auth {
   FutureOr<bool> build() async {
     final token = await _storage.read(key: 'jwt_token');
     globalCachedToken = token;
-    return token != null;
+    return token != null && token.isNotEmpty;
+  }
+
+  Future<bool> verifyAuth() async {
+    final token = await _storage.read(key: 'jwt_token');
+    if (token == null || token.isEmpty) {
+      globalCachedToken = null;
+      state = const AsyncData(false);
+      return false;
+    }
+
+    globalCachedToken = token;
+
+    try {
+      final dio = ref.read(apiClientProvider);
+      final response = await dio.get('/api/profile');
+      if (response.statusCode == 200) {
+        state = const AsyncData(true);
+        return true;
+      } else {
+        await logout();
+        return false;
+      }
+    } catch (e) {
+      if (e is DioException && (e.response?.statusCode == 401 || e.response?.statusCode == 403)) {
+        await logout();
+        return false;
+      }
+      // If network error/offline, retain authentication if token exists in storage
+      state = const AsyncData(true);
+      return true;
+    }
   }
 
   Future<void> login(String phone, String password) async {
@@ -27,7 +58,6 @@ class Auth extends _$Auth {
         'password': password,
       });
 
-      // Handle typical Go response structures (either flat or wrapped in data)
       final token = response.data['token'] ?? response.data['data']?['token'];
 
       if (token != null) {
